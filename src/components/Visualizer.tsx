@@ -18,7 +18,7 @@ export default function Visualizer({
               key={i}
               className="w-1 bg-purple-400 rounded-full transition-all duration-75"
               style={{
-                height: `${value / 2}px`,
+                height: `${Math.max(8, value * 0.2)}px`,
               }}
             />
           ))}
