@@ -4,11 +4,16 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import ParticlesScene from "@/scenes/ParticlesScene";
 
-export default function Hero() {
+interface Props {
+  audioLevel?: number;
+}
+
+export default function Hero({ audioLevel = 0 }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
 
+  // Intro animations
   useEffect(() => {
     if (!titleRef.current || !subtitleRef.current || !glowRef.current) return;
 
@@ -77,9 +82,21 @@ export default function Hero() {
     };
   }, []);
 
+  // Reactive audio glow
+  useEffect(() => {
+    if (!glowRef.current) return;
+
+    gsap.to(glowRef.current, {
+      scale: 1 + audioLevel * 0.002,
+      duration: 0.2,
+      ease: "power2.out",
+    });
+  }, [audioLevel]);
+
   return (
     <section className="relative h-screen overflow-hidden bg-black flex items-center justify-center">
-    <ParticlesScene />
+      <ParticlesScene />
+
       {/* Background Glow */}
       <div
         ref={glowRef}
