@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import Image from "next/image";
 
 interface Props {
   title: string;
@@ -10,11 +11,7 @@ interface Props {
   image: string;
 }
 
-export default function AlbumCard({
-  title,
-  artist,
-  image,
-}: Props) {
+export default function AlbumCard({ title, artist, image }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,21 +40,21 @@ export default function AlbumCard({
         stiffness: 200,
         damping: 15,
       }}
-      className="group relative overflow-hidden rounded-[32px] bg-zinc-900 border border-white/10"
+      className="group relative overflow-hidden rounded-4xl bg-zinc-900 border border-white/10"
     >
       {/* Image */}
-      <div className="overflow-hidden">
-        <motion.img
+      <div className="overflow-hidden rounded-4xl">
+        <motion.div
           whileHover={{
             scale: 1.08,
           }}
           transition={{
             duration: 0.6,
           }}
-          src={image}
-          alt={title}
-          className="h-[420px] w-full object-cover"
-        />
+          className="relative h-105 w-full"
+        >
+          <Image src={image} alt={title} sizes="(max-width: 768px) 100vw, 33vw" fill className="object-cover" />
+        </motion.div>
       </div>
 
       {/* Gradient */}
@@ -69,9 +66,7 @@ export default function AlbumCard({
           {artist}
         </p>
 
-        <h3 className="text-3xl font-bold mt-2">
-          {title}
-        </h3>
+        <h3 className="text-3xl font-bold mt-2">{title}</h3>
       </div>
 
       {/* Hover Glow */}
