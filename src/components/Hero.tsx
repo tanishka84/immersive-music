@@ -100,21 +100,21 @@ export default function Hero({ audioLevel = 0 }: Props) {
       {/* Background Glow */}
       <div
         ref={glowRef}
-        className="absolute w-[500px] h-[500px] bg-purple-500/30 blur-[120px] rounded-full"
+        className="absolute w-125 h-125 bg-purple-500/30 blur-[120px] rounded-full"
       />
 
       {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black" />
 
       {/* Content */}
-      <div className="relative z-10 text-center px-6">
+      <div className="relative z-10 text-center px-6 md:px-12">
         <p className="uppercase tracking-[0.5em] text-zinc-500 mb-6">
           Immersive Audio Experience
         </p>
 
         <h1
           ref={titleRef}
-          className="text-7xl md:text-[10rem] font-black leading-none tracking-tight"
+          className="text-5xl md:text-8xl font-black leading-none tracking-tight"
         >
           FEEL
           <br />
