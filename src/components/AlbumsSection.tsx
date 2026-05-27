@@ -11,7 +11,7 @@ export default function AlbumsSection() {
       <motion.div
         initial={{
           opacity: 0,
-          y: 40,
+          y: 60,
         }}
         whileInView={{
           opacity: 1,
@@ -31,7 +31,7 @@ export default function AlbumsSection() {
             Featured Experiences
           </p>
 
-          <h2 className="text-5xl md:text-7xl font-black leading-tight max-w-4xl">
+          <h2 className="text-4xl md:text-6xl font-black leading-tight max-w-4xl">
             Explore immersive cinematic albums.
           </h2>
         </div>
