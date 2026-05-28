@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import ParticlesScene from "@/scenes/ParticlesScene";
+import AuroraScene from "@/scenes/AuroraScene";
 
 interface Props {
   audioLevel?: number;
@@ -30,7 +31,7 @@ export default function Hero({ audioLevel = 0 }: Props) {
         y: 0,
         duration: 1.4,
         ease: "power4.out",
-      }
+      },
     );
 
     tl.fromTo(
@@ -45,7 +46,7 @@ export default function Hero({ audioLevel = 0 }: Props) {
         duration: 1,
         ease: "power3.out",
       },
-      "-=0.8"
+      "-=0.8",
     );
 
     // Floating glow animation
@@ -95,9 +96,22 @@ export default function Hero({ audioLevel = 0 }: Props) {
 
   return (
     <section className="relative h-screen overflow-hidden bg-black flex items-center justify-center">
-      <ParticlesScene />
+      <AuroraScene audioLevel={audioLevel} />
 
-      {/* Background Glow */}
+      <ParticlesScene audioLevel={audioLevel} />
+
+      {/* Gradient Fog */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.12),transparent_60%)]" />
+
+      {/* Floating Orbs */}
+      <div className="absolute top-20 left-20 w-[300px] h-[300px] bg-purple-500/20 blur-[120px] rounded-full animate-[pulse_8s_ease-in-out_infinite]" />
+
+      <div className="absolute bottom-20 right-20 w-[250px] h-[250px] bg-blue-500/20 blur-[120px] rounded-full animate-[pulse_10s_ease-in-out_infinite]" />
+
+      {/* UI Reflection */}
+      <div className="absolute inset-0 bg-white/[0.02]" />
+
+      {/* Reactive Glow */}
       <div
         ref={glowRef}
         className="absolute w-125 h-125 bg-purple-500/30 blur-[120px] rounded-full"
@@ -125,14 +139,12 @@ export default function Hero({ audioLevel = 0 }: Props) {
           ref={subtitleRef}
           className="max-w-xl mx-auto mt-8 text-zinc-400 text-lg"
         >
-          A cinematic music experience crafted with immersive motion,
-          reactive visuals, and modern web technologies.
+          A cinematic music experience crafted with immersive motion, reactive
+          visuals, and modern web technologies.
         </p>
 
         {/* Scroll Indicator */}
-        <div className="mt-16 animate-bounce text-zinc-500">
-          Scroll ↓
-        </div>
+        <div className="mt-16 animate-bounce text-zinc-500">Scroll ↓</div>
       </div>
     </section>
   );

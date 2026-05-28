@@ -5,7 +5,7 @@ import { Points, PointMaterial } from "@react-three/drei";
 import { useRef, useMemo } from "react";
 import * as THREE from "three";
 
-function Particles() {
+function Particles({ audioLevel = 0 }: { audioLevel?: number }) {
   const ref = useRef<THREE.Points>(null);
 
   const particles = useMemo(() => {
@@ -23,24 +23,20 @@ function Particles() {
   useFrame((state) => {
     if (!ref.current) return;
 
-    ref.current.rotation.x =
-      state.mouse.y * 0.1;
+    const intensity = 0.1 + audioLevel * 0.0005;
 
-    ref.current.rotation.y =
-      state.mouse.x * 0.1;
+    ref.current.rotation.x = state.mouse.y * intensity;
+
+    ref.current.rotation.y = state.mouse.x * intensity;
   });
 
   return (
-    <Points
-      ref={ref}
-      positions={particles}
-      stride={3}
-      frustumCulled
-    >
+    <Points ref={ref} positions={particles} stride={3} frustumCulled>
       <PointMaterial
         transparent
-        color="#a855f7"
-        size={0.02}
+        color="#ffffff"
+        size={0.015}
+        opacity={0.6}
         sizeAttenuation
         depthWrite={false}
       />
@@ -48,11 +44,19 @@ function Particles() {
   );
 }
 
-export default function ParticlesScene() {
+interface Props {
+  audioLevel?: number;
+}
+
+export default function ParticlesScene({ audioLevel = 0 }: Props) {
   return (
     <div className="absolute inset-0">
-      <Canvas camera={{ position: [0, 0, 5] }}>
-        <Particles />
+      <Canvas
+        camera={{ position: [0, 0, 5] }}
+        dpr={[1, 1.5]}
+        gl={{ antialias: false }}
+      >
+        <Particles audioLevel={audioLevel} />
       </Canvas>
     </div>
   );
