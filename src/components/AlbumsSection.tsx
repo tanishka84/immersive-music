@@ -41,9 +41,11 @@ export default function AlbumsSection() {
           {albums.map((album) => (
             <AlbumCard
               key={album.id}
+              id={album.id}
               title={album.title}
               artist={album.artist}
               image={album.image}
+              audio={album.audio}
             />
           ))}
         </div>
