@@ -4,15 +4,27 @@ import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Image from "next/image";
+import { usePlayerStore } from "@/store/usePlayerStore";
 
 interface Props {
+  id: number;
   title: string;
   artist: string;
   image: string;
+  audio: string;
 }
 
-export default function AlbumCard({ title, artist, image }: Props) {
+export default function AlbumCard({
+  id,
+  title,
+  artist,
+  image,
+  audio,
+}: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const { setTrack } =
+    usePlayerStore();
 
   useEffect(() => {
     const element = cardRef.current;
@@ -31,6 +43,15 @@ export default function AlbumCard({ title, artist, image }: Props) {
   return (
     <motion.div
       ref={cardRef}
+      onClick={() =>
+        setTrack({
+          id,
+          title,
+          artist,
+          audio,
+          cover: image,
+        })
+      }
       whileHover={{
         y: -10,
         scale: 1.03,
@@ -40,7 +61,7 @@ export default function AlbumCard({ title, artist, image }: Props) {
         stiffness: 200,
         damping: 15,
       }}
-      className="group relative overflow-hidden rounded-4xl bg-zinc-900 border border-white/10"
+      className="group relative overflow-hidden rounded-4xl bg-zinc-900 border border-white/10 cursor-pointer"
     >
       {/* Image */}
       <div className="overflow-hidden rounded-4xl">
@@ -53,7 +74,13 @@ export default function AlbumCard({ title, artist, image }: Props) {
           }}
           className="relative h-105 w-full"
         >
-          <Image src={image} alt={title} sizes="(max-width: 768px) 100vw, 33vw" fill className="object-cover" />
+          <Image
+            src={image}
+            alt={title}
+            sizes="(max-width: 768px) 100vw, 33vw"
+            fill
+            className="object-cover"
+          />
         </motion.div>
       </div>
 
@@ -66,7 +93,9 @@ export default function AlbumCard({ title, artist, image }: Props) {
           {artist}
         </p>
 
-        <h3 className="text-3xl font-bold mt-2">{title}</h3>
+        <h3 className="text-3xl font-bold mt-2">
+          {title}
+        </h3>
       </div>
 
       {/* Hover Glow */}
