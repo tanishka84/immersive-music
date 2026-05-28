@@ -2,13 +2,15 @@
 
 import Hero from "@/components/Hero";
 import AlbumsSection from "@/components/AlbumsSection";
-import Visualizer from "@/components/Visualizer";
+// import Visualizer from "@/components/Visualizer";
 import useAudioAnalyzer from "@/hooks/useAudioAnalyzer";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import Loader from "@/components/Loader";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
+import PlayerDock from "@/components/PlayerDock";
+import AudioPlayer from "@/components/AudioPlayer";
+import { usePlayerStore } from "@/store/usePlayerStore";
 
 export default function Home() {
   const { dataArray, muted, toggleMute } = useAudioAnalyzer();
@@ -27,6 +29,15 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, []);
 
+  const { tracks, setTrack } =
+  usePlayerStore();
+
+  useEffect(() => {
+  if (tracks.length > 0) {
+    setTrack(tracks[0]);
+  }
+}, []);
+
   return (
     <>
       <Loader isLoading={loading} />
@@ -37,26 +48,17 @@ export default function Home() {
 
           <Navbar />
 
-          <motion.button
-            onClick={toggleMute}
-            whileHover={{
-              scale: 1.08,
-            }}
-            whileTap={{
-              scale: 0.96,
-            }}
-            className="fixed bottom-6 right-6 md:top-6 md:bottom-auto z-50 text-white px-6 py-3 rounded-full font-semibold"
-          >
-            {muted ? "Unmute" : "Mute"}
-          </motion.button>
-
           <Hero audioLevel={audioLevel} />
 
           <div className="h-32 bg-gradient-to-b from-black to-zinc-950" />
 
           <AlbumsSection />
 
-          <Visualizer dataArray={dataArray} />
+          {/* <Visualizer dataArray={dataArray} /> */}
+
+          <AudioPlayer />
+          
+          <PlayerDock />
 
           <footer className="py-20 text-center text-zinc-500">
             Crafted with immersive motion and modern web technologies.
