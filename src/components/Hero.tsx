@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
 import gsap from "gsap";
+
 import ParticlesScene from "@/scenes/ParticlesScene";
 import AuroraScene from "@/scenes/AuroraScene";
+import WaveTerrain from "@/scenes/WaveTerrain";
 
 interface Props {
   audioLevel?: number;
@@ -11,7 +14,9 @@ interface Props {
 
 export default function Hero({ audioLevel = 0 }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+
   const subtitleRef = useRef<HTMLParagraphElement>(null);
+
   const glowRef = useRef<HTMLDivElement>(null);
 
   // Intro animations
@@ -61,17 +66,14 @@ export default function Hero({ audioLevel = 0 }: Props) {
     // Mouse movement effect
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth - 0.5) * 40;
+
       const y = (e.clientY / window.innerHeight - 0.5) * 20;
 
       gsap.to(glowRef.current, {
         x,
-        duration: 1.5,
-        ease: "power3.out",
-      });
-
-      gsap.to(glowRef.current, {
         y: y + 30,
-        duration: 1.5,
+        overwrite: "auto",
+        duration: 0.8,
         ease: "power3.out",
       });
     };
@@ -96,12 +98,21 @@ export default function Hero({ audioLevel = 0 }: Props) {
 
   return (
     <section className="relative h-screen overflow-hidden bg-black flex items-center justify-center">
-      <AuroraScene audioLevel={audioLevel} />
+      {/* Environment */}
+      <div className="pointer-events-none">
+        <AuroraScene audioLevel={audioLevel} />
+      </div>
 
-      <ParticlesScene audioLevel={audioLevel} />
+      <div className="pointer-events-none">
+        <WaveTerrain audioLevel={audioLevel} />
+      </div>
+
+      <div className="pointer-events-none">
+        <ParticlesScene audioLevel={audioLevel} interactive/>
+      </div>
 
       {/* Gradient Fog */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.12),transparent_60%)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.12),transparent_60%)]" />
 
       {/* Floating Orbs */}
       <div className="absolute top-20 left-20 w-[300px] h-[300px] bg-purple-500/20 blur-[120px] rounded-full animate-[pulse_8s_ease-in-out_infinite]" />
@@ -109,16 +120,16 @@ export default function Hero({ audioLevel = 0 }: Props) {
       <div className="absolute bottom-20 right-20 w-[250px] h-[250px] bg-blue-500/20 blur-[120px] rounded-full animate-[pulse_10s_ease-in-out_infinite]" />
 
       {/* UI Reflection */}
-      <div className="absolute inset-0 bg-white/[0.02]" />
+      <div className="absolute inset-0 pointer-events-none bg-white/[0.02]" />
 
       {/* Reactive Glow */}
       <div
         ref={glowRef}
-        className="absolute w-125 h-125 bg-purple-500/30 blur-[120px] rounded-full"
+        className="absolute w-[500px] h-[500px] bg-purple-500/30 blur-[120px] rounded-full"
       />
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black" />
+      <div className="absolute inset-0 pointer-events-none pointer-events-none bg-gradient-to-b from-black/20 via-black/40 to-black" />
 
       {/* Content */}
       <div className="relative z-10 text-center px-6 md:px-12">
