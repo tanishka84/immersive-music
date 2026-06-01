@@ -5,22 +5,26 @@ import { albums } from "@/lib/albums";
 import ParticlesScene from "@/scenes/ParticlesScene";
 import WaveTerrain from "@/scenes/WaveTerrain";
 import { usePlayerStore } from "@/store/usePlayerStore";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { useEffect } from "react";
 import { useExperienceStore } from "@/store/useExperienceStore";
 
 export default function ExperiencePage() {
+  const params = useSearchParams();
+
+  const albumId = params.get("album");
+
+  const selectedAlbum =
+    albums.find((album) => album.id === albumId) || albums[0];
+
   const { currentTrack, dataArray, setQueue, setTrack } = usePlayerStore();
 
   useEffect(() => {
-    if (currentTrack) return;
+    setQueue(selectedAlbum.tracks);
 
-    const defaultAlbum = albums[0];
-
-    setQueue(defaultAlbum.tracks);
-
-    setTrack(defaultAlbum.tracks[0]);
-  }, [currentTrack, setQueue, setTrack]);
+    setTrack(selectedAlbum.tracks[0]);
+  }, [currentTrack, selectedAlbum, setQueue, setTrack]);
 
   // Global environmental intensity
   const audioLevel = dataArray
@@ -33,12 +37,11 @@ export default function ExperiencePage() {
     fog: "rgba(139,92,246,0.18)",
   };
 
-  const { performanceMode } =
-  useExperienceStore();
+  const { performanceMode } = useExperienceStore();
 
   return (
-      <main
-        className="
+    <main
+      className="
           relative
           min-h-screen
           overflow-hidden
@@ -46,40 +49,38 @@ export default function ExperiencePage() {
           transition-all
           duration-1000
         "
-        style={{
-          background: `
+      style={{
+        background: `
             radial-gradient(
               circle at top,
               ${theme.secondary}22,
               #000 60%
             )
           `,
-        }}
-      >
-        {/* =========================
+      }}
+    >
+      {/* =========================
             ENVIRONMENT LAYERS
         ========================== */}
 
-        {/* Aurora */}
-        <AuroraScene audioLevel={audioLevel} />
+      {/* Aurora */}
+      <AuroraScene audioLevel={audioLevel} />
 
-        {/* Terrain */}
-        {!performanceMode && (
-          <WaveTerrain  audioLevel={audioLevel} />
-        )}
+      {/* Terrain */}
+      {!performanceMode && <WaveTerrain audioLevel={audioLevel} />}
 
-        {/* Particles */}
-        {!performanceMode && (
-          <ParticlesScene  audioLevel={audioLevel} interactive />
-        )}
+      {/* Particles */}
+      {!performanceMode && (
+        <ParticlesScene audioLevel={audioLevel} interactive />
+      )}
 
-        {/* =========================
+      {/* =========================
             TRACK COVER REFLECTION
         ========================== */}
 
-        {currentTrack?.cover && (
-          <div
-            className="
+      {currentTrack?.cover && (
+        <div
+          className="
               absolute
               inset-0
               opacity-[0.08]
@@ -92,18 +93,18 @@ export default function ExperiencePage() {
               transition-all
               duration-1000
             "
-            style={{
-              backgroundImage: `url(${currentTrack.cover})`,
-            }}
-          />
-        )}
+          style={{
+            backgroundImage: `url(${currentTrack.cover})`,
+          }}
+        />
+      )}
 
-        {/* =========================
+      {/* =========================
             ATMOSPHERIC FOG
         ========================== */}
 
-        <div
-          className="
+      <div
+        className="
             absolute
             inset-0
             z-10
@@ -111,23 +112,23 @@ export default function ExperiencePage() {
             transition-all
             duration-1000
           "
-          style={{
-            background: `
+        style={{
+          background: `
               radial-gradient(
                 circle at center,
                 ${theme.fog},
                 transparent 65%
               )
             `,
-          }}
-        />
+        }}
+      />
 
-        {/* =========================
+      {/* =========================
             FLOATING LIGHTS
         ========================== */}
 
-        <div
-          className="
+      <div
+        className="
             absolute
             top-20
             left-20
@@ -144,15 +145,15 @@ export default function ExperiencePage() {
             duration-1000
             pointer-events-none
           "
-          style={{
-            background: theme.primary,
-            opacity: 0.12 + audioLevel * 0.0006,
-            transform: `scale(${1 + audioLevel * 0.0008})`,
-          }}
-        />
+        style={{
+          background: theme.primary,
+          opacity: 0.12 + audioLevel * 0.0006,
+          transform: `scale(${1 + audioLevel * 0.0008})`,
+        }}
+      />
 
-        <div
-          className="
+      <div
+        className="
             absolute
             bottom-20
             right-20
@@ -169,20 +170,20 @@ export default function ExperiencePage() {
             duration-1000
             pointer-events-none
           "
-          style={{
-            background: theme.secondary,
-            opacity: 0.12 + audioLevel * 0.0005,
-            transform: `scale(${1 + audioLevel * 0.0007})`,
-          }}
-        />
+        style={{
+          background: theme.secondary,
+          opacity: 0.12 + audioLevel * 0.0005,
+          transform: `scale(${1 + audioLevel * 0.0007})`,
+        }}
+      />
 
-        {/* =========================
+      {/* =========================
             CINEMATIC OVERLAYS
         ========================== */}
 
-        {/* Film Grain */}
-        <div
-          className="
+      {/* Film Grain */}
+      <div
+        className="
             absolute
             inset-0
             opacity-[0.03]
@@ -190,25 +191,25 @@ export default function ExperiencePage() {
             pointer-events-none
             z-20
           "
-          style={{
-            backgroundImage: "url('/textures/grain.png')",
-          }}
-        />
+        style={{
+          backgroundImage: "url('/textures/grain.png')",
+        }}
+      />
 
-        {/* Vignette */}
-        <div
-          className="
+      {/* Vignette */}
+      <div
+        className="
             absolute
             inset-0
             bg-[radial-gradient(circle,transparent_45%,rgba(0,0,0,0.75)_100%)]
             pointer-events-none
             z-20
           "
-        />
+      />
 
-        {/* Lens Reflection */}
-        <div
-          className="
+      {/* Lens Reflection */}
+      <div
+        className="
             absolute
             inset-0
             bg-white/[0.02]
@@ -216,21 +217,21 @@ export default function ExperiencePage() {
             pointer-events-none
             z-20
           "
-        />
+      />
 
-        {/* =========================
+      {/* =========================
             EMPTY STATE
         ========================== */}
 
-        {!currentTrack && (
-          <motion.div
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            className="
+      {!currentTrack && (
+        <motion.div
+          initial={{
+            opacity: 0,
+          }}
+          animate={{
+            opacity: 1,
+          }}
+          className="
               absolute
               inset-0
               z-30
@@ -239,27 +240,27 @@ export default function ExperiencePage() {
               justify-center
               pointer-events-none
             "
-          >
-            <p
-              className="
+        >
+          <p
+            className="
                 uppercase
                 tracking-[0.5em]
                 text-zinc-500
                 text-sm
                 md:text-base
               "
-            >
-              Select an album to begin
-            </p>
-          </motion.div>
-        )}
+          >
+            Select an album to begin
+          </p>
+        </motion.div>
+      )}
 
-        {/* =========================
+      {/* =========================
             MAIN CONTENT
         ========================== */}
 
-        <div
-          className="
+      <div
+        className="
             relative
             z-30
             min-h-screen
@@ -270,44 +271,44 @@ export default function ExperiencePage() {
             px-6
             text-center
           "
-        >
-          {/* Label */}
-          <motion.p
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 1,
-            }}
-            className="
+      >
+        {/* Label */}
+        <motion.p
+          initial={{
+            opacity: 0,
+            y: 20,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 1,
+          }}
+          className="
               uppercase
               tracking-[0.5em]
               text-zinc-400
               mb-8
             "
-          >
-            Immersive Experience
-          </motion.p>
+        >
+          Immersive Experience
+        </motion.p>
 
-          {/* Title */}
-          <motion.h1
-            initial={{
-              opacity: 0,
-              y: 80,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 1.2,
-            }}
-            className="
+        {/* Title */}
+        <motion.h1
+          initial={{
+            opacity: 0,
+            y: 80,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 1.2,
+          }}
+          className="
               text-6xl
               md:text-[10rem]
               font-black
@@ -315,32 +316,32 @@ export default function ExperiencePage() {
               max-w-6xl
               drop-shadow-[0_0_40px_rgba(255,255,255,0.15)]
             "
-          >
-            {currentTrack?.title || "NEON"}
-          </motion.h1>
+        >
+          {currentTrack?.title || "NEON"}
+        </motion.h1>
 
-          {/* Artist */}
-          <motion.p
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            transition={{
-              delay: 0.5,
-              duration: 1,
-            }}
-            className="
+        {/* Artist */}
+        <motion.p
+          initial={{
+            opacity: 0,
+          }}
+          animate={{
+            opacity: 1,
+          }}
+          transition={{
+            delay: 0.5,
+            duration: 1,
+          }}
+          className="
               mt-8
               text-lg
               md:text-xl
               text-zinc-300
             "
-          >
-            {currentTrack?.artist || "Synthetic Waves"}
-          </motion.p>
-        </div>
-      </main>
+        >
+          {currentTrack?.artist || "Synthetic Waves"}
+        </motion.p>
+      </div>
+    </main>
   );
 }

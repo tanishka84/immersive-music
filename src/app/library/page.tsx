@@ -8,32 +8,23 @@ import WaveTerrain from "@/scenes/WaveTerrain";
 
 import { usePlayerStore } from "@/store/usePlayerStore";
 import { useExperienceStore } from "@/store/useExperienceStore";
-
 import { albums } from "@/lib/albums";
-
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function LibraryPage() {
   const { scrollYProgress } = useScroll();
 
-  const y = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, -120],
-  );
+  const router = useRouter();
 
-  const opacity = useTransform(
-    scrollYProgress,
-    [0, 0.5],
-    [1, 0.4],
-  );
+  const y = useTransform(scrollYProgress, [0, 1], [0, -120]);
 
-  const { setQueue, setTrack } =
-    usePlayerStore();
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0.4]);
 
-  const { performanceMode } =
-    useExperienceStore();
+  const { setQueue, setTrack } = usePlayerStore();
+
+  const { performanceMode } = useExperienceStore();
 
   const featuredAlbum = albums[0];
 
@@ -41,6 +32,8 @@ export default function LibraryPage() {
     setQueue(featuredAlbum.tracks);
 
     setTrack(featuredAlbum.tracks[0]);
+
+    router.push(`/experience?album=${featuredAlbum.id}`);
   };
 
   return (
@@ -59,14 +52,9 @@ export default function LibraryPage() {
 
       <AuroraScene />
 
-      {!performanceMode && (
-        <WaveTerrain audioLevel={20} />
-      )}
+      {!performanceMode && <WaveTerrain audioLevel={20} />}
 
-      <ParticlesScene
-        audioLevel={20}
-        interactive={false}
-      />
+      <ParticlesScene audioLevel={20} interactive={false} />
 
       {/* Global Atmospheric Fog */}
       <motion.div
@@ -233,10 +221,8 @@ export default function LibraryPage() {
               leading-relaxed
             "
           >
-            A cinematic music library where
-            sound, motion, atmosphere, and
-            realtime rendering merge into
-            immersive emotional experiences.
+            A cinematic music library where sound, motion, atmosphere, and
+            realtime rendering merge into immersive emotional experiences.
           </motion.p>
 
           {/* Metrics */}
@@ -262,14 +248,11 @@ export default function LibraryPage() {
               gap-6
             "
           >
-            {[
-              "24 Albums",
-              "132 Tracks",
-              "Realtime Environments",
-            ].map((item) => (
-              <div
-                key={item}
-                className="
+            {["24 Albums", "132 Tracks", "Realtime Environments"].map(
+              (item) => (
+                <div
+                  key={item}
+                  className="
                   backdrop-blur-xl
                   bg-white/5
                   border
@@ -282,10 +265,11 @@ export default function LibraryPage() {
                   tracking-[0.3em]
                   text-zinc-300
                 "
-              >
-                {item}
-              </div>
-            ))}
+                >
+                  {item}
+                </div>
+              ),
+            )}
           </motion.div>
         </motion.div>
 
@@ -435,11 +419,8 @@ export default function LibraryPage() {
                 leading-relaxed
               "
             >
-              Enter a reactive cinematic
-              environment inspired by neon
-              synthwave atmospheres,
-              emotional lighting, and
-              immersive audiovisual motion.
+              Enter a reactive cinematic environment inspired by neon synthwave
+              atmospheres, emotional lighting, and immersive audiovisual motion.
             </p>
 
             {/* Metadata */}
@@ -504,7 +485,7 @@ export default function LibraryPage() {
               </button>
 
               <Link
-                href="/experience"
+                href={`/experience?album=${featuredAlbum.id}`}
                 className="
                   px-8
                   py-4
@@ -578,10 +559,8 @@ export default function LibraryPage() {
                 leading-relaxed
               "
             >
-              Explore reactive music worlds
-              crafted with cinematic motion,
-              atmospheric lighting, and
-              realtime environmental systems.
+              Explore reactive music worlds crafted with cinematic motion,
+              atmospheric lighting, and realtime environmental systems.
             </p>
           </div>
 
@@ -722,11 +701,7 @@ export default function LibraryPage() {
                         mt-6
                       "
                     >
-                      {[
-                        "Reactive",
-                        "Cinematic",
-                        "Atmospheric",
-                      ].map((tag) => (
+                      {["Reactive", "Cinematic", "Atmospheric"].map((tag) => (
                         <div
                           key={tag}
                           className="
@@ -778,13 +753,9 @@ export default function LibraryPage() {
 
                       <button
                         onClick={() => {
-                          setQueue(
-                            album.tracks,
-                          );
+                          setQueue(album.tracks);
 
-                          setTrack(
-                            album.tracks[0],
-                          );
+                          setTrack(album.tracks[0]);
                         }}
                         className="
                           px-5
@@ -798,6 +769,23 @@ export default function LibraryPage() {
                         "
                       >
                         Play
+                      </button>
+                                            <button
+                        onClick={() => {
+                          router.push(`/experience?album=${album.id}`);
+                        }}
+                        className="
+                          px-5
+                          py-3
+                          rounded-full
+                          bg-white
+                          text-black
+                          font-medium
+                          hover:scale-105
+                          transition
+                        "
+                      >
+                        Enter
                       </button>
                     </div>
                   </div>
@@ -822,11 +810,7 @@ export default function LibraryPage() {
       >
         <motion.div
           style={{
-            x: useTransform(
-              scrollYProgress,
-              [0, 1],
-              [0, -400],
-            ),
+            x: useTransform(scrollYProgress, [0, 1], [0, -400]),
           }}
           className="
             whitespace-nowrap
@@ -838,8 +822,7 @@ export default function LibraryPage() {
             pointer-events-none
           "
         >
-          Sound • Emotion • Atmosphere •
-          Memory •
+          Sound • Emotion • Atmosphere • Memory •
         </motion.div>
 
         <div
@@ -873,8 +856,7 @@ export default function LibraryPage() {
                 leading-tight
               "
             >
-              Every track shapes the world
-              around it.
+              Every track shapes the world around it.
             </h2>
 
             <p
@@ -885,11 +867,9 @@ export default function LibraryPage() {
                 leading-relaxed
               "
             >
-              Audio-reactive rendering,
-              cinematic lighting, immersive
-              motion, and realtime atmosphere
-              systems blend into a living
-              audiovisual experience.
+              Audio-reactive rendering, cinematic lighting, immersive motion,
+              and realtime atmosphere systems blend into a living audiovisual
+              experience.
             </p>
           </div>
         </div>
@@ -975,8 +955,7 @@ export default function LibraryPage() {
               leading-relaxed
             "
           >
-            Experience cinematic sound
-            environments designed for emotion,
+            Experience cinematic sound environments designed for emotion,
             immersion, and realtime interaction.
           </p>
 
