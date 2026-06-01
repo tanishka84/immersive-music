@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 export default function AlbumsSection() {
   return (
     <section className="min-h-screen bg-black text-white px-6 py-32">
-
       <motion.div
         initial={{
           opacity: 0,
@@ -44,8 +43,9 @@ export default function AlbumsSection() {
               id={album.id}
               title={album.title}
               artist={album.artist}
-              image={album.image}
-              audio={album.audio}
+              cover={album.cover}
+              tracks={album.tracks}
+              theme={album.theme}
             />
           ))}
         </div>
