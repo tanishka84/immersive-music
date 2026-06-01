@@ -1,89 +1,79 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
-export default function useAudioAnalyzer() {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const contextRef = useRef<AudioContext | null>(null);
-
+export default function useAudioAnalyzer(
+  audio: HTMLAudioElement | null,
+) {
   const [dataArray, setDataArray] =
     useState<Uint8Array | null>(null);
 
-  const [muted, setMuted] = useState(true);
+  const analyserRef =
+    useRef<AnalyserNode | null>(null);
+
+  const animationRef =
+    useRef<number | null>(null);
 
   useEffect(() => {
-    const audio = new Audio("/audio/song.mp3");
-
-    audio.loop = true;
-    audio.volume = 0.5;
-    audio.muted = true;
-
-    audioRef.current = audio;
+    if (!audio) return;
 
     const context = new AudioContext();
 
-    contextRef.current = context;
-
-    const src =
-      context.createMediaElementSource(audio);
-
-    const analyser = context.createAnalyser();
+    const analyser =
+      context.createAnalyser();
 
     analyser.fftSize = 256;
 
-    src.connect(analyser);
-    analyser.connect(context.destination);
+    analyserRef.current = analyser;
+
+    const source =
+      context.createMediaElementSource(
+        audio,
+      );
+
+    source.connect(analyser);
+
+    analyser.connect(
+      context.destination,
+    );
 
     const bufferLength =
       analyser.frequencyBinCount;
 
-    const data =
+    const array =
       new Uint8Array(bufferLength);
 
     const update = () => {
-      analyser.getByteFrequencyData(data);
+      analyser.getByteFrequencyData(
+        array,
+      );
 
-      setDataArray(new Uint8Array(data));
+      // Prevent reference issues
+      setDataArray(array.slice());
 
-      requestAnimationFrame(update);
+      animationRef.current =
+        requestAnimationFrame(update);
     };
 
     update();
 
-    audio.play().catch(() => {
-      console.log("Autoplay blocked");
-    });
-
     return () => {
-      audio.pause();
+      if (animationRef.current) {
+        cancelAnimationFrame(
+          animationRef.current,
+        );
+      }
+
+      source.disconnect();
+      analyser.disconnect();
+
       context.close();
     };
-  }, []);
+  }, [audio]);
 
-  const toggleMute = async () => {
-    if (!audioRef.current || !contextRef.current) return;
-
-    // Resume audio context after user interaction
-    if (contextRef.current.state === "suspended") {
-      await contextRef.current.resume();
-    }
-
-    const nextMuted = !muted;
-
-    audioRef.current.muted = nextMuted;
-
-    // Ensure playback resumes
-    if (audioRef.current.paused) {
-      await audioRef.current.play();
-    }
-
-    setMuted(nextMuted);
-  };
-
-  return {
-    dataArray,
-    muted,
-    toggleMute,
-  };
+  return dataArray;
 }
