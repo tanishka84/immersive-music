@@ -1,0 +1,17 @@
+[
+  {
+    "id": "curated:goldberg-24",
+    "providerId": "goldberg-24",
+    "source": "curated",
+    "title": "Goldberg Variations — Variation 24",
+    "artist": "Kimiko Ishizaka · J. S. Bach",
+    "duration": 166,
+    "audio": "/audio/goldberg-variation-24.mp3",
+    "art": "/art/visualizer-still.webp",
+    "categories": ["Classics", "Acoustic"],
+    "playback": "full",
+    "attribution": "Open Goldberg Variations · CC0",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://opengoldbergvariations.org/"
+  }
+]

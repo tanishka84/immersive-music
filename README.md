@@ -1,32 +1,19 @@
-# Immersive Music Experience
+# Immersive
 
-A cinematic interactive music experience built with modern frontend technologies, immersive motion design, realtime audio analysis, and GPU-rendered visuals.
+Immersive is a browser-local music library and an Audius-powered discovery player. Explore the catalog, use the **Player** rail control to open the 3D visualizer, or choose **Add music** to import an audio file up to 50 MB.
 
-## Freatures
+The app keeps one playback session across the library, upload screen, and enlarged player. Local tracks, playlists, and Saved moments persist in IndexedDB. User-created playlists can be renamed and deleted. If Audius discovery is unavailable, the bundled catalog includes Kimiko Ishizaka's CC0 recording of Bach's Goldberg Variations.
 
-- Smooth cinematic scrolling
-- Audio reactive visualizer
-- Realtime particle system
-- Three.js immersive background
-- Premium motion animations
-- Interactive album showcase
-- Glassmorphism UI
-- Responsive design
+The full-width finale sits immediately after the footer. Open `/#finale` to jump to it. Scroll changes the typography and glyph field, and pointer movement affects the field on devices with a mouse.
 
-## Tech Stack
+## Local development
 
-- Next.js
-- TypeScript
-- Tailwind CSS
-- GSAP
-- Framer Motion
-- Three.js
-- React Three Fiber
-- Lenis
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run build
+npm test -- --workers=1
+```
 
-## Live Demo
-
-https://immersive-music.vercel.app/
-
-## Screenshots
-
+Playwright uses installed Chrome by default. Set `PLAYWRIGHT_CHANNEL` to select another installed browser channel or `PLAYWRIGHT_BASE_URL` to test a running preview. See [Test Case Report](TEST_CASE_REPORT.md).

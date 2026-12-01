@@ -1,41 +1,29 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
-import { Space_Grotesk } from "next/font/google";
-import GlobalPlayer from "@/components/GlobalPlayer";
-import Navbar from "@/components/Navbar";
-import CustomCursor from "@/components/CustomCursor";
-import QueuePanel from "@/components/QueuePanel";
-import PlayerProvider from "@/components/PlayerProvider";
 
-const space = Space_Grotesk({
-  subsets: ["latin"],
+const space = localFont({
+  src: "./fonts/space-grotesk-latin.woff2",
+  weight: "300 700",
+  variable: "--font-space",
+  display: "swap",
 });
 
+const description = "Play music with sound-reactive visuals and add your own audio files.";
+
 export const metadata: Metadata = {
-  title: "Immersive",
-  description: "A cinematic interactive music experience",
+  title: "Immersive — Music in motion",
+  description,
+  openGraph: { title: "Immersive — Music in motion", description, type: "website" },
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en" className={space.className} >
-      <body className="min-h-full flex flex-col">
-        <CustomCursor />
-        <SmoothScroll />
-        <Navbar />
-        
-        <GlobalPlayer />
-        <QueuePanel />
-        <PlayerProvider />
-        
-        {children}
+export const viewport: Viewport = { themeColor: "#140e16", colorScheme: "dark" };
 
-      </body>
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={space.variable} data-type="software" data-motion="">
+      <body>{children}</body>
     </html>
   );
 }
