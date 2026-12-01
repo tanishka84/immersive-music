@@ -102,6 +102,114 @@ test("the enlarged player and queue honor reduced transparency", async ({ page }
   }
 });
 
+test("the glass upload panel supports dragging files and the file picker", async ({ page, isMobile }) => {
+  await page.goto("/#upload");
+  const panel = page.locator(".upload-panel");
+  const dropZone = page.getByRole("group", { name: "Drop audio here" });
+  const chooseFile = dropZone.getByRole("button", { name: "Choose audio file" });
+  await expect(panel).toHaveCSS("backdrop-filter", "blur(8px)");
+  await expect(dropZone).toHaveCSS("border-top-style", "dashed");
+  await expect(chooseFile).toBeEnabled();
+
+  if (isMobile) {
+    const [picker] = await Promise.all([page.waitForEvent("filechooser"), chooseFile.tap()]);
+    await picker.setFiles("public/audio/song.mp3");
+    await expect(panel.getByRole("status")).toHaveText("song was added to your library.");
+  } else {
+    const fileDrag = await page.evaluateHandle(async () => {
+      const audio = await fetch("/audio/song.mp3").then((response) => response.blob());
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([audio], "Dropped track.mp3", { type: "audio/mpeg" }));
+      return transfer;
+    });
+    await dropZone.dispatchEvent("dragenter", { dataTransfer: fileDrag });
+    await expect(panel).toHaveAttribute("data-dragging", "true");
+    await dropZone.dispatchEvent("dragleave", { dataTransfer: fileDrag });
+    await expect(panel).toHaveAttribute("data-dragging", "false");
+    await dropZone.dispatchEvent("dragenter", { dataTransfer: fileDrag });
+    await dropZone.dispatchEvent("drop", { dataTransfer: fileDrag });
+    await expect(panel.getByRole("status")).toHaveText("Dropped track was added to your library.");
+    await expect(panel).toHaveAttribute("data-dragging", "false");
+    await fileDrag.dispose();
+  }
+
+  const browser = await page.context().newCDPSession(page);
+  try {
+    await browser.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await expect(panel).toHaveCSS("backdrop-filter", "none");
+    await expect(panel).toHaveCSS("background-image", /rgb\(/);
+    await expect(chooseFile).toBeVisible();
+  } finally {
+    await browser.detach();
+  }
+});
+
+test("the glass navigation rail stays readable and operable in both layouts", async ({ page, isMobile }) => {
+  await page.goto("/#player");
+  const rail = page.getByRole("navigation", { name: "Music controls" });
+  const player = rail.getByRole("link", { name: /Open enlarged player/ });
+  await expect(player).toHaveAttribute("aria-current", "page");
+  await expect(rail).toHaveCSS("backdrop-filter", "blur(8px)");
+  await expect(rail).toHaveCSS("background-image", /rgba\(/);
+  await expect(rail).toHaveCSS("grid-template-columns", isMobile ? /^(\S+px ){5}\S+px$/ : /^\S+px$/);
+
+  const upload = rail.getByRole("link", { name: "Upload" });
+  if (isMobile) await upload.tap();
+  else await upload.press("Enter");
+  await expect(upload).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Add music" })).toBeVisible();
+
+  const browser = await page.context().newCDPSession(page);
+  try {
+    await browser.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await expect(rail).toHaveCSS("backdrop-filter", "none");
+    await expect(rail).toHaveCSS("background-image", /rgb\(/);
+    await expect(upload).toBeVisible();
+  } finally {
+    await browser.detach();
+  }
+});
+
+test("the glass header stays clear and usable while scrolling", async ({ page, isMobile }) => {
+  await page.goto("/#listen");
+  const header = page.getByRole("banner");
+  const home = header.getByRole("link", { name: "Immersive" });
+  const library = header.getByRole("link", { name: "Library" });
+  const addMusic = header.getByRole("link", { name: "Add music" });
+  await expect(header).toHaveCSS("backdrop-filter", "blur(8px)");
+  await expect(header).toHaveCSS("background-image", /rgba\(/);
+
+  for (const id of ["library", "finale"]) {
+    await page.locator(`#${id}`).evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+    await expect.poll(() => header.evaluate((element) => element.getBoundingClientRect().top)).toBe(0);
+    for (const action of [home, library, addMusic]) await expect(action).toBeInViewport();
+  }
+
+  if (isMobile) {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect(library).toBeInViewport({ ratio: 1 });
+    await addMusic.tap();
+  } else {
+    await addMusic.press("Enter");
+  }
+  await expect(page.getByRole("heading", { name: "Add music" })).toBeVisible();
+
+  const browser = await page.context().newCDPSession(page);
+  try {
+    await browser.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await expect(header).toHaveCSS("backdrop-filter", "none");
+    await expect(header).toHaveCSS("background-image", /rgb\(/);
+  } finally {
+    await browser.detach();
+  }
+});
+
 test("library search, upload and playlists share the browser library", async ({ page }) => {
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "Search tracks" });
@@ -264,6 +372,31 @@ test("Audius catalog retries the alternate stream and playback remains reactive"
   await expect(page.getByRole("link", { name: "Audius track details" }))
     .toHaveAttribute("href", "https://api.audius.co/v1/tracks/Mock25?app_name=Immersive");
   await expect.poll(() => page.locator("[data-visualizer]").getAttribute("data-level").then(Number)).toBeGreaterThan(.05);
+});
+
+test("the glass footer keeps links and FAQ usable before the finale", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const faq = footer.getByText("FAQ", { exact: true });
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).toHaveCSS("backdrop-filter", "blur(8px)");
+  await expect(footer).toHaveCSS("background-image", /rgba\(/);
+  await expect(footer.getByRole("link")).toHaveCount(3);
+  await expect(footer.getByRole("link", { name: /Open Goldberg Variations/ })).toBeVisible();
+  if (isMobile) await faq.tap();
+  else await faq.press("Enter");
+  await expect(footer.getByText(/Imports and playlists stay in this browser/)).toBeVisible();
+
+  const browser = await page.context().newCDPSession(page);
+  try {
+    await browser.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await expect(footer).toHaveCSS("backdrop-filter", "none");
+    await expect(footer).toHaveCSS("background-image", /rgb\(/);
+  } finally {
+    await browser.detach();
+  }
 });
 
 test("the post-footer finale animates in both directions and stays readable with reduced motion", async ({ page }) => {

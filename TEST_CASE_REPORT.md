@@ -110,3 +110,53 @@ The production build, lint, and all **30 Playwright checks** passed. Before-and-
 | A 13-row test fixture scrolls within the drawer, and Escape closes the queue and restores focus | Pass | Pass |
 
 With the long list open, the drawer stayed to the right of the sculpture on desktop and began 450 px from the top on the 839 px mobile viewport. Physical mobile devices and other browser engines were outside this run.
+
+## Upload screen glass finish
+
+The production build, lint, and all **32 Playwright checks** passed. The upload panel uses the same 8 px backdrop blur and plum tint as Track Library. Its darker, dashed drop zone keeps the instructions and file picker visible over the scene.
+
+| Check | Result |
+|---|---|
+| Desktop Chrome at 1440 × 900 | Reviewed the rendered panel. The drop zone highlighted on file entry, reset on exit, and imported a dropped MP3. |
+| Pixel 7 emulation | Reviewed the rendered panel. Tapping Choose audio file opened the picker and imported an MP3. |
+| Reduced transparency | The panel switched to a solid fill on both browser profiles. |
+| Readability and target size | Sampled helper-text contrast was at least 11.59:1, and the file picker button measured 44 px high across desktop, Pixel 7 emulation, and a 320 px viewport. |
+
+Contrast was estimated from the brightest rendered pixel behind the helper text. Mobile coverage used browser emulation.
+
+## Navigation rail glass finish
+
+The production build, lint, and all **34 Playwright checks** passed. The rail uses the shared 8 px blur with an extra plum tint to support brighter backgrounds. Its labels use a brighter, slightly heavier style. The rail switches to a solid finish with reduced transparency.
+
+| Check | Desktop sidebar | Pixel 7 bottom bar |
+|---|---|---|
+| Before-and-after review of labels, icons, and the selected Player state | Pass | Pass |
+| Navigation to Upload updates the selected state | Keyboard | Tap |
+| Minimum sampled contrast for labels and icons with the finale in view | 8.26:1 labels, 8.21:1 icons | 13.76:1 labels, 9.69:1 icons |
+
+All six icons and five visible labels fit their targets at 320 px. Contrast was estimated from rendered background pixels within each label or icon's bounds. Mobile checks used Chrome emulation.
+
+## Sticky header glass finish
+
+The production build, lint, and all **36 Playwright checks** passed. Screenshots and browser checks covered the header while scrolling through the library and to the finale. The header stayed pinned to the top, and the Immersive logo, Library link, and Add music button remained visible on desktop and mobile, including at 320 px.
+
+| Check | Result |
+|---|---|
+| Shared 8 px blur and solid reduced-transparency fallback | Pass on desktop Chrome and Pixel 7 emulation |
+| Scrolled header and Add music navigation | Pass with desktop keyboard and touch emulation at 320 px |
+| Minimum sampled text contrast with the finale in view | 7.67:1 desktop, 12.09:1 Pixel 7 emulation, 12.11:1 at 320 px |
+
+Contrast was estimated from rendered background pixels inside the controls with text hidden. Mobile checks used Chrome emulation.
+
+## Footer glass finish
+
+The production build, lint, and all **38 Playwright checks** passed. Before-and-after captures showed the footer and the animated finale together at 1440 × 900, in Pixel 7 emulation, and at 320 px wide.
+
+| Check | Result |
+|---|---|
+| Shared 8 px blur and solid reduced-transparency fallback | Pass on desktop Chrome and Pixel 7 emulation |
+| Credits and links | All three links visible. Minimum sampled text contrast was 10.08:1 on desktop, 10.11:1 in Pixel 7 emulation, and 10.19:1 at 320 px. |
+| FAQ | Opens with Enter on desktop and tap in mobile emulation. |
+| Transition into the finale | The finale follows the footer, reaches more than 85% animation progress on scroll, and passes reverse-scroll and reduced-motion checks. |
+
+Contrast was estimated from rendered background pixels with footer text hidden. Mobile checks used Chrome emulation.

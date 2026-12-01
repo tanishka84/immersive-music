@@ -78,6 +78,7 @@ export default function ListeningRoom() {
   const [draft, setDraft] = useState<{ trackId: string; time: number } | null>(null);
   const [ready, setReady] = useState(false);
   const [savingFile, setSavingFile] = useState(false);
+  const [draggingFile, setDraggingFile] = useState(false);
   const [savingMoment, setSavingMoment] = useState(false);
   const [savingPlaylist, setSavingPlaylist] = useState(false);
   const [screen, setScreen] = useState<Screen>("library");
@@ -90,6 +91,7 @@ export default function ListeningRoom() {
   const reducedMotion = useSyncExternalStore(subscribeToMotionPreference, readMotionPreference, () => false);
   const audio = useRef<HTMLAudioElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const fileDragDepth = useRef(0);
   const screenHeading = useRef<HTMLHeadingElement>(null);
   const audioContext = useRef<AudioContext | null>(null);
   const analyser = useRef<AnalyserNode | null>(null);
@@ -615,17 +617,32 @@ export default function ListeningRoom() {
 
         {screen === "upload" && <section className="upload-screen" id="upload" aria-labelledby="upload-heading">
           <a className="btn btn--outline" href="#library"><ArrowLeft size={17} /> Back to library</a>
-          <div className="glass upload-panel" onDragOver={(event) => event.preventDefault()}
+          <div className="glass upload-panel" data-dragging={draggingFile}
+            onDragEnter={(event) => {
+              if (!event.dataTransfer.types.includes("Files")) return;
+              fileDragDepth.current += 1;
+              if (fileDragDepth.current === 1) setDraggingFile(true);
+            }}
+            onDragOver={(event) => event.preventDefault()}
+            onDragLeave={() => {
+              fileDragDepth.current = Math.max(0, fileDragDepth.current - 1);
+              if (fileDragDepth.current === 0) setDraggingFile(false);
+            }}
             onDrop={(event) => {
               event.preventDefault();
+              fileDragDepth.current = 0;
+              setDraggingFile(false);
               const file = event.dataTransfer.files[0];
               if (file) void importTrack(file);
             }}>
             <h1 id="upload-heading" ref={screenHeading} tabIndex={-1}>Add music</h1>
-            <p>Drop an audio file here or choose one up to 50 MB. Your tracks stay in this browser.</p>
-            <button className="btn btn--primary" type="button" disabled={!ready || savingFile} onClick={() => fileInput.current?.click()}>
-              <Plus size={18} /> {savingFile ? "Adding track…" : "Choose audio file"}
-            </button>
+            <div className="upload-drop-zone" role="group" aria-labelledby="upload-drop-title">
+              <strong id="upload-drop-title" className="upload-drop-title"><Upload size={18} aria-hidden="true" /> Drop audio here</strong>
+              <p>Up to 50 MB. Your tracks stay in this browser.</p>
+              <button className="btn btn--primary" type="button" disabled={!ready || savingFile} onClick={() => fileInput.current?.click()}>
+                <Plus size={18} /> {savingFile ? "Adding track…" : "Choose audio file"}
+              </button>
+            </div>
             <p className="status" role="status">{notice}</p>
           </div>
         </section>}
